@@ -624,6 +624,20 @@
         </div>
       </div>
 
+      <!-- Keterangan Indikator Warna Remedial -->
+      <div class="mb-4 flex flex-wrap items-center gap-3 text-xs bg-slate-900/90 border border-slate-800 px-4 py-2.5 rounded-2xl">
+        <span class="font-semibold text-slate-300">Keterangan Indikator:</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span> Nilai &lt; 60 (Terkena Remedial)
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> 60 – KKTP (Perlu Bimbingan)
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> &ge; KKTP (Tuntas)
+        </span>
+      </div>
+
       <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-md overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1897,8 +1911,16 @@
             if (val !== undefined && val > 0) {
               jumlah += val;
               mapelTerisi++;
-              const kurang = val < m.kktp;
-              return `<td class="py-3 px-2.5 text-center font-semibold ${kurang ? 'text-rose-400 bg-rose-500/10' : 'text-slate-200'}">${val}</td>`;
+              let cellStyle = 'text-slate-200 font-semibold';
+              let badgeTitle = 'Tuntas';
+              if (val < 60) {
+                cellStyle = 'text-rose-300 bg-rose-500/25 border-x border-rose-500/30 font-extrabold';
+                badgeTitle = 'Terkena Remedial (Nilai < 60)';
+              } else if (val < m.kktp) {
+                cellStyle = 'text-amber-300 bg-amber-500/10 font-semibold';
+                badgeTitle = `Di bawah KKTP (${m.kktp})`;
+              }
+              return `<td title="${badgeTitle}" class="py-3 px-2.5 text-center ${cellStyle}">${val}</td>`;
             }
             return `<td class="py-3 px-2.5 text-center text-slate-600">-</td>`;
           }).join('');
