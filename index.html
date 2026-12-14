@@ -667,7 +667,7 @@
               </span>
             </div>
             <p class="text-[11px] text-amber-300">
-              *Rubrik Skor Essay (diisi total skor langsung, maks 15): <strong>Salah = 1</strong>, <strong>Mendekati = 2</strong>, <strong>Sempurna/Benar = 3</strong>.
+              *Rubrik Skor Essay (maks 15): <strong>Salah = 1</strong>, <strong>Mendekati = 2</strong>, <strong>Benar = 3</strong>. Jika PG, Isian, &amp; Essay = <strong>0</strong>, otomatis mendapat nilai <strong>Katrol Min</strong>.
             </p>
           </div>
 
@@ -1209,7 +1209,10 @@
         if (!store.asas[key]) store.asas[key] = {};
         if (!store.nilai[key]) store.nilai[key] = {};
 
-        const validAsas = payload.records.filter(r => r.hasAny).map(r => Number(r.nilai) || 0);
+        // Hanya nilai ASAS > 0 (tidak semua 0) yang diikutkan dalam pencarian nilai terendah & tertinggi
+        const validAsas = payload.records
+          .filter(r => r.hasAny && ((Number(r.pg) || 0) > 0 || (Number(r.isian) || 0) > 0 || (Number(r.essay) || 0) > 0))
+          .map(r => Number(r.nilai) || 0);
         const asasMin = validAsas.length > 0 ? Math.min(...validAsas) : 0;
         const asasMax = validAsas.length > 0 ? Math.max(...validAsas) : 0;
         const kMin = Number(payload.katrolMin) || 75;
@@ -1237,11 +1240,16 @@
           if (a !== '') komp.push(a);
           const akhir = komp.length > 0 ? Math.round(komp.reduce((acc, v) => acc + v, 0) / komp.length) : 0;
 
+          const isAllZero = r.hasAny && (Number(r.pg) || 0) === 0 && (Number(r.isian) || 0) === 0 && (Number(r.essay) || 0) === 0;
           let rapor = akhir;
           if (r.hasAny) {
-            rapor = asasMax > asasMin
-              ? Math.round(kMin + ((Number(r.nilai) - asasMin) / (asasMax - asasMin)) * (kMax - kMin))
-              : kMin;
+            if (isAllZero) {
+              rapor = Math.round(kMin);
+            } else if (asasMax > asasMin) {
+              rapor = Math.round(kMin + ((Number(r.nilai) - asasMin) / (asasMax - asasMin)) * (kMax - kMin));
+            } else {
+              rapor = Math.round(kMin);
+            }
           }
 
           store.nilai[key][r.nisn] = {
@@ -1984,7 +1992,6 @@
       try {
         const wb = XLSX.utils.book_new();
 
-        // Ambil data nilai eksisting untuk semua mapel yang diampu agar template terisi nilai terakhir
         const hasilMapel = await Promise.all(
           allowedMapels.map(m => callServer('ambilDataNilai', { semester: sem, kelas, kodeMapel: m.kode }))
         );
@@ -2013,7 +2020,6 @@
             ? [{ wch: 5 }, { wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 12 }]
             : [{ wch: 5 }, { wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }];
 
-          // Nama sheet menggunakan Kode Mapel (maks 31 karakter di Excel)
           const sheetName = String(mObj.kode).substring(0, 31);
           XLSX.utils.book_append_sheet(wb, ws, sheetName);
         });
@@ -2062,7 +2068,6 @@
 
           for (const sheetName of workbook.SheetNames) {
             const cleanSheet = sheetName.trim().toUpperCase();
-            // Cocokkan nama sheet dengan kode mapel (atau gunakan mapel aktif jika hanya 1 sheet bernama Template_Nilai)
             let targetMapel = allowedMapels.find(m => m.kode.toUpperCase() === cleanSheet);
             if (!targetMapel && workbook.SheetNames.length === 1) {
               targetMapel = APP_STATE.currentMapelObj;
@@ -2073,7 +2078,6 @@
             const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
             if (!jsonRows || jsonRows.length === 0) continue;
 
-            // Ambil data eksisting mapel ini dari server agar nilai ASAS / komponen lama tidak tertimpa kosong
             const resPrev = await callServer('ambilDataNilai', { semester: sem, kelas, kodeMapel: targetMapel.kode });
             const mapData = resPrev.data || {};
             let adaPerubahanSheet = false;
@@ -2169,6 +2173,13 @@
       return { skor, nilai };
     }
 
+    function isASASAllZero(d) {
+      if (!d) return false;
+      const hasAny = d.pg !== '' || d.isian !== '' || d.essay !== '';
+      if (!hasAny) return false;
+      return (Number(d.pg) || 0) === 0 && (Number(d.isian) || 0) === 0 && (Number(d.essay) || 0) === 0;
+    }
+
     async function muatFormASAS() {
       const kelas = document.getElementById('select-kelas-asas').value;
       const sem = document.getElementById('select-semester-asas').value;
@@ -2195,8 +2206,8 @@
       }
     }
 
-    function hitungNilaiKatrolRapor(nilaiAsasMurni, asasMin, asasMax, katrolMin, katrolMax) {
-      if (asasMax <= asasMin) return Math.round(katrolMin);
+    function hitungNilaiKatrolRapor(nilaiAsasMurni, asasMin, asasMax, katrolMin, katrolMax, isAllZero = false) {
+      if (isAllZero || asasMax <= asasMin) return Math.round(katrolMin);
       const hasil = katrolMin + ((nilaiAsasMurni - asasMin) / (asasMax - asasMin)) * (katrolMax - katrolMin);
       return Math.round(hasil);
     }
@@ -2205,7 +2216,7 @@
       const validNilai = [];
       siswaKelas.forEach(s => {
         const d = APP_STATE.asasMap[s.nisn];
-        if (d && (d.pg !== '' || d.isian !== '' || d.essay !== '')) {
+        if (d && (d.pg !== '' || d.isian !== '' || d.essay !== '') && !isASASAllZero(d)) {
           const { nilai } = hitungSkorDanNilaiASAS(d.pg, d.isian, d.essay);
           validNilai.push(nilai);
         }
@@ -2241,6 +2252,7 @@
         const dAsas = APP_STATE.asasMap[s.nisn] || { pg: '', isian: '', essay: '', skor: 0, nilai: 0 };
         const hasAnyAsas = dAsas.pg !== '' || dAsas.isian !== '' || dAsas.essay !== '';
         const { skor, nilai } = hasAnyAsas ? hitungSkorDanNilaiASAS(dAsas.pg, dAsas.isian, dAsas.essay) : { skor: 0, nilai: 0 };
+        const allZero = isASASAllZero(dAsas);
 
         const dNilai = APP_STATE.nilaiMap[s.nisn] || { harian: '', praktek: '', asts: '', asas: '' };
         const nilaiAsasUntukAkumulasi = hasAnyAsas ? nilai : dNilai.asas;
@@ -2248,7 +2260,7 @@
         const nilaiAkhir = hasAnyTotal ? hitungNilaiAkhirSiswa(dNilai.harian, dNilai.praktek, dNilai.asts, nilaiAsasUntukAkumulasi, adaPraktik) : 0;
 
         const nilaiRapor = hasAnyAsas
-          ? hitungNilaiKatrolRapor(nilai, stats.asasMin, stats.asasMax, katrolMin, katrolMax)
+          ? hitungNilaiKatrolRapor(nilai, stats.asasMin, stats.asasMax, katrolMin, katrolMax, allZero)
           : (hasAnyTotal ? nilaiAkhir : 0);
 
         desktopHtml += `
@@ -2394,6 +2406,7 @@
         const rec = APP_STATE.asasMap[s.nisn] || { pg: '', isian: '', essay: '', skor: 0, nilai: 0 };
         const hasAnyAsas = rec.pg !== '' || rec.isian !== '' || rec.essay !== '';
         const { skor, nilai } = hasAnyAsas ? hitungSkorDanNilaiASAS(rec.pg, rec.isian, rec.essay) : { skor: 0, nilai: 0 };
+        const allZero = isASASAllZero(rec);
 
         const dNilai = APP_STATE.nilaiMap[s.nisn] || { harian: '', praktek: '', asts: '', asas: '' };
         const nilaiAsasAktif = hasAnyAsas ? nilai : '';
@@ -2401,7 +2414,7 @@
         const nilaiAkhir = hasAnyTotal ? hitungNilaiAkhirSiswa(dNilai.harian, dNilai.praktek, dNilai.asts, nilaiAsasAktif, adaPraktik) : 0;
 
         const nilaiRapor = hasAnyAsas
-          ? hitungNilaiKatrolRapor(nilai, stats.asasMin, stats.asasMax, katrolMin, katrolMax)
+          ? hitungNilaiKatrolRapor(nilai, stats.asasMin, stats.asasMax, katrolMin, katrolMax, allZero)
           : (hasAnyTotal ? nilaiAkhir : 0);
 
         ['desk', 'mob'].forEach(mode => {
@@ -2905,7 +2918,6 @@
             let cellStyle = 'text-slate-200 font-semibold';
             let badgeTitle = 'Tuntas';
             if (isRapor) {
-              // KKTP Rapor menggunakan KKTP dari Master_Mapel
               if (numVal < m.kktp) {
                 cellStyle = 'text-rose-300 bg-rose-500/20 border-x border-rose-500/30 font-extrabold';
                 badgeTitle = `Perlu Bimbingan (< KKTP ${m.kktp})`;
@@ -2914,7 +2926,6 @@
                 badgeTitle = `Tuntas (>= KKTP ${m.kktp})`;
               }
             } else {
-              // KKTP ASAS Murni = 51 (<51 Remedial, 51-70 Perlu Bimbingan, 71-100 Tuntas)
               const stAsas = getStatusAsasMurni(numVal);
               cellStyle = stAsas.legerCellClass;
               badgeTitle = `${stAsas.label} (KKTP ASAS: 51)`;
