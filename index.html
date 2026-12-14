@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (XLSX) untuk Unduh & Upload Template Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -527,18 +529,29 @@
             </select>
           </div>
 
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-3">
             <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Mata Pelajaran</label>
             <select id="select-mapel" onchange="muatFormNilai()" class="w-full py-2.5 px-3.5 bg-slate-800 border border-slate-700 text-white rounded-xl text-sm font-semibold focus:border-blue-500 outline-none">
             </select>
           </div>
 
-          <div class="sm:col-span-4 flex items-center justify-between sm:justify-end gap-2">
-            <button onclick="bukaModul('asas')" class="px-3.5 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+          <div class="sm:col-span-5 flex flex-wrap items-center justify-between sm:justify-end gap-2">
+            <button onclick="unduhTemplateExcelNilai()" title="Unduh Template Excel Semua Mapel (.xlsx)"
+              class="px-3 py-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Template Semua Mapel</span>
+            </button>
+            <label title="Upload File Excel Semua Mapel (.xlsx / .xls)"
+              class="px-3 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Upload Excel</span>
+              <input type="file" id="upload-excel-nilai" accept=".xlsx,.xls,.csv" onchange="handleUploadExcelNilai(event)" class="hidden" />
+            </label>
+            <button onclick="bukaModul('asas')" class="px-3 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="file-check-2" class="w-4 h-4"></i> Input ASAS
             </button>
-            <button onclick="simpanSemuaNilai()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
-              <i data-lucide="save" class="w-4 h-4"></i> Simpan Nilai
+            <button onclick="simpanSemuaNilai()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan
             </button>
           </div>
         </div>
@@ -615,18 +628,29 @@
             </select>
           </div>
 
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-3">
             <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Mata Pelajaran</label>
             <select id="select-mapel-asas" onchange="muatFormASAS()" class="w-full py-2.5 px-3.5 bg-slate-800 border border-slate-700 text-white rounded-xl text-sm font-semibold focus:border-rose-500 outline-none">
             </select>
           </div>
 
-          <div class="sm:col-span-4 flex items-center justify-between sm:justify-end gap-2">
-            <button onclick="bukaModul('nilai')" class="px-3.5 py-2.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Input Nilai Harian
+          <div class="sm:col-span-5 flex flex-wrap items-center justify-between sm:justify-end gap-2">
+            <button onclick="unduhTemplateExcelASAS()" title="Unduh Template Excel ASAS Semua Mapel (.xlsx)"
+              class="px-3 py-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Template Semua Mapel</span>
             </button>
-            <button onclick="simpanSemuaASAS()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
-              <i data-lucide="save" class="w-4 h-4"></i> Simpan ASAS
+            <label title="Upload File Excel ASAS Semua Mapel (.xlsx / .xls)"
+              class="px-3 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Upload Excel</span>
+              <input type="file" id="upload-excel-asas" accept=".xlsx,.xls,.csv" onchange="handleUploadExcelASAS(event)" class="hidden" />
+            </label>
+            <button onclick="bukaModul('nilai')" class="px-3 py-2.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Nilai Harian
+            </button>
+            <button onclick="simpanSemuaASAS()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan
             </button>
           </div>
         </div>
@@ -1044,6 +1068,40 @@
       localStorage.removeItem('END2C_ACTIVE_SESSION');
     }
 
+    function perbaruiSesiGuru(patch) {
+      try {
+        const raw = localStorage.getItem('END2C_ACTIVE_SESSION');
+        if (!raw) return;
+        const ses = JSON.parse(raw);
+        if (ses.role === 'guru') {
+          localStorage.setItem('END2C_ACTIVE_SESSION', JSON.stringify({ ...ses, ...patch }));
+        }
+      } catch (e) {}
+    }
+
+    function getStatusAsasMurni(nilai) {
+      const n = Number(nilai);
+      if (n < 51) {
+        return {
+          label: 'Remedial',
+          badgeClass: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
+          legerCellClass: 'text-rose-300 bg-rose-500/25 border-x border-rose-500/30 font-extrabold'
+        };
+      } else if (n <= 70) {
+        return {
+          label: 'Perlu Bimbingan',
+          badgeClass: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+          legerCellClass: 'text-amber-300 bg-amber-500/15 font-semibold'
+        };
+      } else {
+        return {
+          label: 'Tuntas',
+          badgeClass: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+          legerCellClass: 'text-slate-200 font-semibold'
+        };
+      }
+    }
+
     function gantiModeLogin(mode) {
       const isOrtu = mode === 'ortu';
       const tabOrtu = document.getElementById('tab-login-ortu');
@@ -1082,6 +1140,25 @@
       await new Promise(r => setTimeout(r, 200));
       const store = JSON.parse(localStorage.getItem('MOCK_GAS_STORAGE') || '{"nilai":{},"asas":{},"ekskul":{},"absensi":{}}');
       if (!store.asas) store.asas = {};
+
+      if (action === 'ambilPortalOrtu') {
+        const targetNisn = String(payload.nisn || '').trim();
+        const sem = String(payload.semester || 'Ganjil');
+        const siswa = MOCK_DB.siswa.find(s => s.nisn === targetNisn);
+        if (!siswa) return { status: 'error', message: 'NISN tidak ditemukan! Contoh simulasi: 0141001' };
+
+        const nilaiList = MOCK_DB.mapel.map(m => {
+          const key = `${sem}_${siswa.kelas}_${m.kode}`;
+          const dNilai = (store.nilai[key] || {})[targetNisn];
+          const dAsas = (store.asas[key] || {})[targetNisn];
+          let valAsas = null;
+          if (dNilai && dNilai.asas !== '' && dNilai.asas !== undefined) valAsas = Number(dNilai.asas);
+          else if (dAsas && (dAsas.pg !== '' || dAsas.isian !== '' || dAsas.essay !== '')) valAsas = Number(dAsas.nilai) || 0;
+          return { kode: m.kode, nama: m.nama, kktp: m.kktp, nilaiAsas: valAsas };
+        });
+
+        return { status: 'success', siswa, semester: sem, nilaiList };
+      }
 
       if (action === 'loginDanAmbilMaster') {
         const u = MOCK_DB.users[String(payload.pin).trim()];
@@ -1253,53 +1330,11 @@
         return { status: 'success', message: `Data Absensi ${payload.semester} berhasil disimpan!` };
       }
 
-      if (action === 'ambilPortalOrtu') {
-        const targetNisn = String(payload.nisn || '').trim();
-        const sem = String(payload.semester || 'Ganjil');
-        const siswa = MOCK_DB.siswa.find(s => s.nisn === targetNisn);
-        if (!siswa) {
-          return { status: 'error', message: 'NISN tidak ditemukan! Gunakan contoh: 0141001 s.d. 0141008.' };
-        }
-
-        const nilaiList = MOCK_DB.mapel.map(m => {
-          const key = `${sem}_${siswa.kelas}_${m.kode}`;
-          const dNilai = (store.nilai[key] || {})[targetNisn];
-          const dAsas = (store.asas[key] || {})[targetNisn];
-          let nilaiAsas = null;
-          if (dNilai && dNilai.asas !== '' && dNilai.asas !== undefined) {
-            nilaiAsas = Number(dNilai.asas);
-          } else if (dAsas && (dAsas.pg !== '' || dAsas.isian !== '' || dAsas.essay !== '')) {
-            nilaiAsas = Number(dAsas.nilai) || 0;
-          }
-          return {
-            kode: m.kode,
-            nama: m.nama,
-            kktp: m.kktp,
-            nilaiAsas: nilaiAsas
-          };
-        });
-
-        const keyKelas = `${sem}_${siswa.kelas}`;
-        const ekskul = (store.ekskul[keyKelas] || {})[targetNisn] || {
-          ekskul1: 'Pramuka', predikat1: 'B', ekskul2: '', predikat2: '', catatan: ''
-        };
-        const absensi = (store.absensi[keyKelas] || {})[targetNisn] || { sakit: 0, izin: 0, alpa: 0 };
-
-        return {
-          status: 'success',
-          siswa,
-          semester: sem,
-          nilaiList,
-          ekskul,
-          absensi
-        };
-      }
-
       return { status: 'error', message: 'Aksi tidak dikenal' };
     }
 
     // =========================================================
-    // 1B. AUTENTIKASI & RENDER PORTAL ORANG TUA
+    // 1B. LOGIKA PORTAL ORANG TUA (KHUSUS NILAI ASAS MURNI)
     // =========================================================
     async function prosesLoginOrtu(e) {
       e.preventDefault();
@@ -1307,17 +1342,17 @@
       if (!nisn) return;
 
       APP_STATE.ortuNisn = nisn;
-      APP_STATE.ortuSemester = 'Ganjil';
-      document.getElementById('ortu-select-semester').value = 'Ganjil';
-
-      await muatUlangPortalOrtu('Ganjil', true, false);
+      APP_STATE.ortuSemester = document.getElementById('ortu-select-semester').value || 'Ganjil';
+      await muatUlangPortalOrtu(APP_STATE.ortuSemester, true, false);
     }
 
-    async function muatUlangPortalOrtu(semester, isFirstLogin = false, isRestore = false) {
-      const sem = semester || APP_STATE.ortuSemester || 'Ganjil';
+    async function muatUlangPortalOrtu(semester, isInitialLogin = false, isSilentRestore = false) {
+      const sem = semester || 'Ganjil';
       APP_STATE.ortuSemester = sem;
+      document.getElementById('ortu-select-semester').value = sem;
+      document.getElementById('ortu-label-semester-tabel').innerText = sem;
 
-      showLoading(isRestore ? 'Memulihkan sesi Portal Orang Tua...' : 'Memuat data nilai ASAS siswa...');
+      showLoading('Memuat nilai ASAS ananda...');
       try {
         const res = await callServer('ambilPortalOrtu', {
           nisn: APP_STATE.ortuNisn,
@@ -1325,8 +1360,11 @@
         });
 
         if (res.status !== 'success') {
-          if (isRestore) hapusSesiLokal();
-          showToast(res.message, 'error');
+          if (isSilentRestore) {
+            hapusSesiLokal();
+          } else {
+            showToast(res.message, 'error');
+          }
           return;
         }
 
@@ -1338,74 +1376,48 @@
 
         renderPortalOrtu(res);
 
-        if (isFirstLogin) {
+        if (isInitialLogin) {
           document.getElementById('view-login').classList.add('hidden');
           document.getElementById('view-ortu').classList.remove('hidden');
-          if (!isRestore) {
-            showToast(`Selamat datang, Wali Murid dari ${res.siswa.nama}!`);
+          if (!isSilentRestore) {
+            showToast(`Selamat datang, Wali Murid dari ${res.siswa.nama}!`, 'success');
           }
         }
       } catch (err) {
-        showToast('Gagal memuat data: ' + err.message, 'error');
+        if (!isSilentRestore) {
+          showToast('Gagal memuat data: ' + err.message, 'error');
+        }
       } finally {
         hideLoading();
-      }
-    }
-
-    // Helper Evaluasi Ketuntasan Khusus Nilai ASAS Murni (KKTP ASAS = 51)
-    function getStatusAsasMurni(skor) {
-      const n = Number(skor) || 0;
-      if (n < 51) {
-        return {
-          label: 'Remedial',
-          nilaiColor: 'text-rose-400 print-text-dark',
-          badgeClass: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
-          legerCellClass: 'text-rose-300 bg-rose-500/25 border-x border-rose-500/30 font-extrabold'
-        };
-      } else if (n <= 70) {
-        return {
-          label: 'Perlu Bimbingan',
-          nilaiColor: 'text-amber-400 print-text-dark',
-          badgeClass: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-          legerCellClass: 'text-amber-300 bg-amber-500/15 font-bold'
-        };
-      } else {
-        return {
-          label: 'Tuntas',
-          nilaiColor: 'text-emerald-400 print-text-dark',
-          badgeClass: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-          legerCellClass: 'text-emerald-300 font-semibold'
-        };
+        lucide.createIcons();
       }
     }
 
     function renderPortalOrtu(data) {
-      const { siswa, semester, nilaiList } = data;
+      const { siswa, nilaiList } = data;
 
       document.getElementById('ortu-nama-siswa').innerText = siswa.nama;
       document.getElementById('ortu-nisn-siswa').innerText = siswa.nisn;
       document.getElementById('ortu-kelas-siswa').innerText = siswa.kelas;
-      document.getElementById('ortu-label-semester-tabel').innerText = semester;
 
       let totalNilai = 0;
-      let jmlDinilai = 0;
+      let countDinilai = 0;
 
-      const rowsHtml = nilaiList.map((item, idx) => {
-        const adaNilai = item.nilaiAsas !== null && item.nilaiAsas !== undefined && item.nilaiAsas !== '';
-        let nilaiTampil = '-';
-        let nilaiColor = 'text-slate-500';
+      const rowsHtml = (nilaiList || []).map((item, idx) => {
+        const hasNilai = item.nilaiAsas !== null && item.nilaiAsas !== undefined && item.nilaiAsas !== '';
+        const nilai = hasNilai ? Number(item.nilaiAsas) : null;
+
+        let nilaiDisplay = `<span class="text-slate-500 font-semibold">-</span>`;
         let statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">Belum Dinilai</span>`;
 
-        if (adaNilai) {
-          const skor = Number(item.nilaiAsas);
-          totalNilai += skor;
-          jmlDinilai++;
-          nilaiTampil = skor;
+        if (hasNilai) {
+          totalNilai += nilai;
+          countDinilai++;
+          const stAsas = getStatusAsasMurni(nilai);
+          const colorNilai = nilai < 51 ? 'text-rose-400' : (nilai <= 70 ? 'text-amber-300' : 'text-emerald-400');
 
-          // Ketentuan Nilai ASAS Murni: <51 = Remedial, 51-70 = Perlu Bimbingan, 71-100 = Tuntas
-          const st = getStatusAsasMurni(skor);
-          nilaiColor = st.nilaiColor;
-          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${st.badgeClass}">${st.label}</span>`;
+          nilaiDisplay = `<span class="text-base sm:text-lg font-extrabold ${colorNilai} print-text-dark">${nilai}</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${stAsas.badgeClass}">${stAsas.label}</span>`;
         }
 
         return `
@@ -1413,9 +1425,9 @@
             <td class="py-3.5 px-4 text-center text-slate-400 font-medium print-text-muted">${idx + 1}</td>
             <td class="py-3.5 px-4">
               <p class="font-bold text-slate-100 print-text-dark">${item.nama}</p>
-              <span class="text-[10px] font-semibold uppercase text-slate-400 print-text-muted">${item.kode}</span>
+              <p class="text-[11px] text-slate-400 print-text-muted">${item.kode}</p>
             </td>
-            <td class="py-3.5 px-3 text-center text-base sm:text-lg font-extrabold ${nilaiColor}">${nilaiTampil}</td>
+            <td class="py-3.5 px-3 text-center">${nilaiDisplay}</td>
             <td class="py-3.5 px-4 text-center">${statusBadge}</td>
           </tr>
         `;
@@ -1423,24 +1435,22 @@
 
       document.getElementById('tbody-nilai-ortu').innerHTML = rowsHtml;
 
-      // Update Kartu Statistik Rata-rata
-      const rataAsas = jmlDinilai > 0 ? (totalNilai / jmlDinilai).toFixed(1) : '-';
-      document.getElementById('ortu-rata-asas').innerText = rataAsas;
-      document.getElementById('ortu-info-mapel-dinilai').innerText = `${jmlDinilai} dari ${nilaiList.length} mapel telah dinilai`;
-
-      lucide.createIcons();
+      const rataRata = countDinilai > 0 ? (totalNilai / countDinilai).toFixed(1) : '-';
+      document.getElementById('ortu-rata-asas').innerText = rataRata;
+      document.getElementById('ortu-info-mapel-dinilai').innerText = `${countDinilai} dari ${(nilaiList || []).length} mapel telah dinilai`;
     }
 
     function logoutOrtu() {
-      hapusSesiLokal();
       APP_STATE.ortuNisn = '';
+      hapusSesiLokal();
       document.getElementById('input-nisn-ortu').value = '';
       document.getElementById('view-ortu').classList.add('hidden');
       document.getElementById('view-login').classList.remove('hidden');
+      gantiModeLogin('ortu');
     }
 
     // =========================================================
-    // 2. AUTENTIKASI & NAVIGASI LAUNCH GRID (GURU)
+    // 2. AUTENTIKASI GURU & NAVIGASI LAUNCH GRID
     // =========================================================
     async function prosesLogin(e) {
       e.preventDefault();
@@ -1449,13 +1459,16 @@
       await eksekusiLoginGuru(pin, false, null);
     }
 
-    async function eksekusiLoginGuru(pin, isRestore = false, savedSession = null) {
-      showLoading(isRestore ? 'Memulihkan sesi Guru...' : 'Memverifikasi PIN Guru...');
+    async function eksekusiLoginGuru(pin, isSilentRestore = false, savedSession = null) {
+      showLoading('Memverifikasi PIN Guru...');
       try {
         const res = await callServer('loginDanAmbilMaster', { pin });
         if (res.status !== 'success') {
-          if (isRestore) hapusSesiLokal();
-          showToast(res.message, 'error');
+          if (isSilentRestore) {
+            hapusSesiLokal();
+          } else {
+            showToast(res.message, 'error');
+          }
           return;
         }
 
@@ -1463,13 +1476,18 @@
         APP_STATE.mapelList = res.mapel;
         APP_STATE.siswaList = res.siswa;
         APP_STATE.kelasList = res.kelasList;
-        APP_STATE.currentKelas = (savedSession && res.kelasList.includes(savedSession.kelas))
+
+        const restoredSem = (savedSession && savedSession.semester) ? savedSession.semester : 'Ganjil';
+        const restoredKelas = (savedSession && savedSession.kelas && res.kelasList.includes(savedSession.kelas))
           ? savedSession.kelas
           : (res.kelasList[0] || '2C');
-        APP_STATE.currentSemester = (savedSession && savedSession.semester) ? savedSession.semester : 'Ganjil';
+        const restoredModul = (savedSession && savedSession.modul) ? savedSession.modul : 'grid';
         if (savedSession && savedSession.legerMode) {
           APP_STATE.legerMode = savedSession.legerMode;
         }
+
+        APP_STATE.currentSemester = restoredSem;
+        APP_STATE.currentKelas = restoredKelas;
 
         document.getElementById('nav-nama-guru').innerText = res.user.nama;
         document.getElementById('nav-role-guru').innerText = res.user.role === 'WALI_KELAS' ? 'Wali Kelas 2' : 'Guru Mata Pelajaran';
@@ -1480,15 +1498,15 @@
         document.getElementById('select-kelas').innerHTML = opsiKelas;
         document.getElementById('select-kelas-asas').innerHTML = opsiKelas;
 
-        sinkronSemester(APP_STATE.currentSemester);
-        sinkronKelas(APP_STATE.currentKelas);
+        sinkronSemester(restoredSem);
+        sinkronKelas(restoredKelas);
 
         const allowedMapel = res.mapel.filter(m => res.user.aksesMapel.includes(m.kode));
         const opsiMapel = allowedMapel.map(m => `<option value="${m.kode}" class="bg-slate-900 text-white">${m.nama}</option>`).join('');
         document.getElementById('select-mapel').innerHTML = opsiMapel;
         document.getElementById('select-mapel-asas').innerHTML = opsiMapel;
 
-        if (savedSession && savedSession.mapel && allowedMapel.some(m => m.kode === savedSession.mapel)) {
+        if (savedSession && savedSession.mapel && res.user.aksesMapel.includes(savedSession.mapel)) {
           document.getElementById('select-mapel').value = savedSession.mapel;
           document.getElementById('select-mapel-asas').value = savedSession.mapel;
         }
@@ -1498,50 +1516,39 @@
         document.getElementById('grid-card-absensi').classList.toggle('hidden', !isWali);
         document.getElementById('grid-card-leger').classList.toggle('hidden', !isWali);
 
-        const modulTujuan = (savedSession && savedSession.modul) ? savedSession.modul : 'grid';
         simpanSesiLokal({
           role: 'guru',
           pin: pin,
           semester: APP_STATE.currentSemester,
           kelas: APP_STATE.currentKelas,
-          modul: modulTujuan,
+          modul: restoredModul,
           mapel: document.getElementById('select-mapel').value,
           legerMode: APP_STATE.legerMode
         });
 
         document.getElementById('view-login').classList.add('hidden');
         document.getElementById('view-app').classList.remove('hidden');
-        bukaModul(modulTujuan);
-        if (!isRestore) {
+        bukaModul(restoredModul);
+
+        if (!isSilentRestore) {
           showToast(`Selamat datang, ${res.user.nama}!`);
         }
       } catch (err) {
-        showToast('Terjadi kesalahan koneksi: ' + err.message, 'error');
+        if (!isSilentRestore) {
+          showToast('Terjadi kesalahan koneksi: ' + err.message, 'error');
+        }
       } finally {
         hideLoading();
       }
     }
 
-    function perbaruiSesiGuru(extra = {}) {
-      if (!APP_STATE.user) return;
-      simpanSesiLokal({
-        role: 'guru',
-        pin: APP_STATE.user.pin,
-        semester: APP_STATE.currentSemester,
-        kelas: APP_STATE.currentKelas,
-        modul: extra.modul || (JSON.parse(localStorage.getItem('END2C_ACTIVE_SESSION') || '{}').modul) || 'grid',
-        mapel: document.getElementById('select-mapel')?.value || '',
-        legerMode: APP_STATE.legerMode,
-        ...extra
-      });
-    }
-
     function logout() {
-      hapusSesiLokal();
       APP_STATE.user = null;
+      hapusSesiLokal();
       document.getElementById('input-pin').value = '';
       document.getElementById('view-app').classList.add('hidden');
       document.getElementById('view-login').classList.remove('hidden');
+      gantiModeLogin('guru');
     }
 
     function bukaModul(namaModul) {
@@ -1575,6 +1582,7 @@
 
     function pilihSubmenuDariModal(mode) {
       APP_STATE.legerMode = mode; // 'rapor' atau 'asas'
+      perbaruiSesiGuru({ legerMode: mode });
       tutupModalSubmenuLeger();
       bukaModul('leger');
     }
@@ -1584,7 +1592,7 @@
       document.getElementById('launcher-semester').value = val;
       document.getElementById('select-semester').value = val;
       document.getElementById('select-semester-asas').value = val;
-      perbaruiSesiGuru();
+      perbaruiSesiGuru({ semester: val });
     }
 
     function sinkronKelas(val) {
@@ -1592,7 +1600,7 @@
       document.getElementById('launcher-kelas').value = val;
       document.getElementById('select-kelas').value = val;
       document.getElementById('select-kelas-asas').value = val;
-      perbaruiSesiGuru();
+      perbaruiSesiGuru({ kelas: val });
     }
 
     function onGantiSemesterInput() {
@@ -1958,6 +1966,193 @@
     }
 
     // =========================================================
+    // 4A. UNDUH TEMPLATE & UPLOAD EXCEL SEMUA MAPEL (INPUT NILAI)
+    // =========================================================
+    async function unduhTemplateExcelNilai() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap, coba muat ulang halaman.', 'error');
+        return;
+      }
+      const kelas = APP_STATE.currentKelas;
+      const sem = APP_STATE.currentSemester;
+      const allowedMapels = APP_STATE.mapelList.filter(m => APP_STATE.user.aksesMapel.includes(m.kode));
+      if (allowedMapels.length === 0) return;
+
+      const siswaKelas = APP_STATE.siswaList.filter(s => s.kelas === kelas);
+
+      showLoading(`Menyiapkan template Excel (${allowedMapels.length} mapel)...`);
+      try {
+        const wb = XLSX.utils.book_new();
+
+        // Ambil data nilai eksisting untuk semua mapel yang diampu agar template terisi nilai terakhir
+        const hasilMapel = await Promise.all(
+          allowedMapels.map(m => callServer('ambilDataNilai', { semester: sem, kelas, kodeMapel: m.kode }))
+        );
+
+        allowedMapels.forEach((mObj, mIdx) => {
+          const adaPraktik = mObj.adaPraktik;
+          const dataMapel = (hasilMapel[mIdx] && hasilMapel[mIdx].data) || {};
+
+          const rows = siswaKelas.map((s, idx) => {
+            const existing = dataMapel[s.nisn] || { harian: '', praktek: '', asts: '' };
+            const base = {
+              'No': idx + 1,
+              'NISN': String(s.nisn),
+              'Nama_Siswa': s.nama,
+              'Harian': existing.harian !== '' ? Number(existing.harian) : ''
+            };
+            if (adaPraktik) {
+              base['Praktik'] = existing.praktek !== '' ? Number(existing.praktek) : '';
+            }
+            base['ASTS'] = existing.asts !== '' ? Number(existing.asts) : '';
+            return base;
+          });
+
+          const ws = XLSX.utils.json_to_sheet(rows);
+          ws['!cols'] = adaPraktik
+            ? [{ wch: 5 }, { wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 12 }]
+            : [{ wch: 5 }, { wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }];
+
+          // Nama sheet menggunakan Kode Mapel (maks 31 karakter di Excel)
+          const sheetName = String(mObj.kode).substring(0, 31);
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+
+        XLSX.writeFile(wb, `Template_Nilai_Semua_Mapel_Kelas_${kelas}_${sem}.xlsx`);
+        showToast(`Template Excel (${allowedMapels.length} tab mapel) berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal membuat template Excel: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function parseNilaiCell(rawVal, maxVal = 100) {
+      if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return '';
+      const num = Number(String(rawVal).replace(',', '.'));
+      if (isNaN(num)) return '';
+      return Math.min(maxVal, Math.max(0, Math.round(num)));
+    }
+
+    function handleUploadExcelNilai(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        showLoading('Membaca & menyinkronkan file Excel semua mapel...');
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const kelas = APP_STATE.currentKelas;
+          const sem = APP_STATE.currentSemester;
+          const siswaKelas = APP_STATE.siswaList.filter(s => s.kelas === kelas);
+          const validNisnSet = new Set(siswaKelas.map(s => String(s.nisn).trim()));
+          const namaToNisn = {};
+          siswaKelas.forEach(s => { namaToNisn[s.nama.trim().toLowerCase()] = String(s.nisn).trim(); });
+
+          const allowedMapels = APP_STATE.mapelList.filter(m => APP_STATE.user.aksesMapel.includes(m.kode));
+          let totalMapelDiproses = 0;
+
+          for (const sheetName of workbook.SheetNames) {
+            const cleanSheet = sheetName.trim().toUpperCase();
+            // Cocokkan nama sheet dengan kode mapel (atau gunakan mapel aktif jika hanya 1 sheet bernama Template_Nilai)
+            let targetMapel = allowedMapels.find(m => m.kode.toUpperCase() === cleanSheet);
+            if (!targetMapel && workbook.SheetNames.length === 1) {
+              targetMapel = APP_STATE.currentMapelObj;
+            }
+            if (!targetMapel) continue;
+
+            const sheet = workbook.Sheets[sheetName];
+            const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            if (!jsonRows || jsonRows.length === 0) continue;
+
+            // Ambil data eksisting mapel ini dari server agar nilai ASAS / komponen lama tidak tertimpa kosong
+            const resPrev = await callServer('ambilDataNilai', { semester: sem, kelas, kodeMapel: targetMapel.kode });
+            const mapData = resPrev.data || {};
+            let adaPerubahanSheet = false;
+
+            jsonRows.forEach(row => {
+              const norm = {};
+              Object.keys(row).forEach(k => {
+                norm[k.trim().toLowerCase().replace(/\s+/g, '_')] = row[k];
+              });
+
+              let nisn = String(norm['nisn'] || '').trim();
+              if (!validNisnSet.has(nisn) && norm['nama_siswa']) {
+                nisn = namaToNisn[String(norm['nama_siswa']).trim().toLowerCase()] || '';
+              }
+
+              if (validNisnSet.has(nisn)) {
+                if (!mapData[nisn]) {
+                  mapData[nisn] = { harian: '', praktek: '', asts: '', asas: '', rapor: '' };
+                }
+                if ('harian' in norm) mapData[nisn].harian = parseNilaiCell(norm['harian'], 100);
+                if (targetMapel.adaPraktik && ('praktik' in norm || 'praktek' in norm)) {
+                  const rawP = 'praktik' in norm ? norm['praktik'] : norm['praktek'];
+                  mapData[nisn].praktek = parseNilaiCell(rawP, 100);
+                }
+                if ('asts' in norm) mapData[nisn].asts = parseNilaiCell(norm['asts'], 100);
+                adaPerubahanSheet = true;
+              }
+            });
+
+            if (adaPerubahanSheet) {
+              const records = siswaKelas.map(s => {
+                const rec = mapData[s.nisn] || { harian: '', praktek: '', asts: '', asas: '', rapor: '' };
+                const hasAny = rec.harian !== '' || rec.praktek !== '' || rec.asts !== '' || rec.asas !== '';
+                const akhir = hasAny ? hitungNilaiAkhirSiswa(rec.harian, rec.praktek, rec.asts, rec.asas, targetMapel.adaPraktik) : 0;
+                const rapor = rec.rapor !== '' && rec.rapor !== undefined && rec.asas !== '' ? Number(rec.rapor) : akhir;
+                return {
+                  nisn: s.nisn,
+                  namaSiswa: s.nama,
+                  harian: rec.harian,
+                  praktek: targetMapel.adaPraktik ? rec.praktek : '',
+                  asts: rec.asts,
+                  asas: rec.asas,
+                  akhir,
+                  rapor
+                };
+              });
+
+              await callServer('simpanNilaiBatch', {
+                semester: sem,
+                kelas,
+                kodeMapel: targetMapel.kode,
+                namaGuru: APP_STATE.user.nama,
+                records
+              });
+
+              if (APP_STATE.currentMapelObj && targetMapel.kode === APP_STATE.currentMapelObj.kode) {
+                APP_STATE.nilaiMap = mapData;
+              }
+              totalMapelDiproses++;
+            }
+          }
+
+          if (totalMapelDiproses === 0) {
+            showToast('Tidak ada tab mapel yang cocok! Pastikan nama sheet sesuai kode mapel (misal: SBDP, BINDO, MTK).', 'error');
+            return;
+          }
+
+          await muatFormNilai();
+          showToast(`Berhasil mengimpor & menyimpan nilai untuk ${totalMapelDiproses} mata pelajaran sekaligus!`, 'success');
+        } catch (err) {
+          showToast('Gagal memproses file Excel: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================
     // 4B. MODUL INPUT NILAI ASAS (PG 15, ISIAN 10, SKOR ESSAY 15)
     // =========================================================
     const ASAS_MAX_PG = 15;
@@ -2262,6 +2457,190 @@
       } finally {
         hideLoading();
       }
+    }
+
+    // =========================================================
+    // 4C. UNDUH TEMPLATE & UPLOAD EXCEL SEMUA MAPEL (INPUT ASAS)
+    // =========================================================
+    async function unduhTemplateExcelASAS() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap, coba muat ulang halaman.', 'error');
+        return;
+      }
+      const kelas = APP_STATE.currentKelas;
+      const sem = APP_STATE.currentSemester;
+      const allowedMapels = APP_STATE.mapelList.filter(m => APP_STATE.user.aksesMapel.includes(m.kode));
+      if (allowedMapels.length === 0) return;
+
+      const siswaKelas = APP_STATE.siswaList.filter(s => s.kelas === kelas);
+
+      showLoading(`Menyiapkan template Excel ASAS (${allowedMapels.length} mapel)...`);
+      try {
+        const wb = XLSX.utils.book_new();
+
+        const hasilAsas = await Promise.all(
+          allowedMapels.map(m => callServer('ambilDataASAS', { semester: sem, kelas, kodeMapel: m.kode }))
+        );
+
+        allowedMapels.forEach((mObj, mIdx) => {
+          const dataAsasMapel = (hasilAsas[mIdx] && hasilAsas[mIdx].dataASAS) || {};
+
+          const rows = siswaKelas.map((s, idx) => {
+            const dAsas = dataAsasMapel[s.nisn] || { pg: '', isian: '', essay: '' };
+            return {
+              'No': idx + 1,
+              'NISN': String(s.nisn),
+              'Nama_Siswa': s.nama,
+              'PG_Maks15': dAsas.pg !== '' ? Number(dAsas.pg) : '',
+              'Isian_Maks10': dAsas.isian !== '' ? Number(dAsas.isian) : '',
+              'Skor_Essay_Maks15': dAsas.essay !== '' ? Number(dAsas.essay) : ''
+            };
+          });
+
+          const ws = XLSX.utils.json_to_sheet(rows);
+          ws['!cols'] = [{ wch: 5 }, { wch: 15 }, { wch: 30 }, { wch: 14 }, { wch: 15 }, { wch: 18 }];
+
+          const sheetName = String(mObj.kode).substring(0, 31);
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+
+        XLSX.writeFile(wb, `Template_ASAS_Semua_Mapel_Kelas_${kelas}_${sem}.xlsx`);
+        showToast(`Template Excel ASAS (${allowedMapels.length} tab mapel) berhasil diunduh!`, 'success');
+      } catch (err) {
+        showToast('Gagal membuat template Excel ASAS: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function handleUploadExcelASAS(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        showLoading('Membaca & menyinkronkan file Excel ASAS semua mapel...');
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const kelas = APP_STATE.currentKelas;
+          const sem = APP_STATE.currentSemester;
+          const siswaKelas = APP_STATE.siswaList.filter(s => s.kelas === kelas);
+          const validNisnSet = new Set(siswaKelas.map(s => String(s.nisn).trim()));
+          const namaToNisn = {};
+          siswaKelas.forEach(s => { namaToNisn[s.nama.trim().toLowerCase()] = String(s.nisn).trim(); });
+
+          const allowedMapels = APP_STATE.mapelList.filter(m => APP_STATE.user.aksesMapel.includes(m.kode));
+          const katrolMax = Number(document.getElementById('input-katrol-max')?.value) || 98;
+          let totalMapelDiproses = 0;
+
+          for (const sheetName of workbook.SheetNames) {
+            const cleanSheet = sheetName.trim().toUpperCase();
+            let targetMapel = allowedMapels.find(m => m.kode.toUpperCase() === cleanSheet);
+            if (!targetMapel && workbook.SheetNames.length === 1) {
+              targetMapel = APP_STATE.currentMapelObj;
+            }
+            if (!targetMapel) continue;
+
+            const sheet = workbook.Sheets[sheetName];
+            const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            if (!jsonRows || jsonRows.length === 0) continue;
+
+            const resPrev = await callServer('ambilDataASAS', { semester: sem, kelas, kodeMapel: targetMapel.kode });
+            const asasMapData = resPrev.dataASAS || {};
+            let adaPerubahanSheet = false;
+
+            jsonRows.forEach(row => {
+              const norm = {};
+              Object.keys(row).forEach(k => {
+                norm[k.trim().toLowerCase().replace(/\s+/g, '_')] = row[k];
+              });
+
+              let nisn = String(norm['nisn'] || '').trim();
+              if (!validNisnSet.has(nisn) && norm['nama_siswa']) {
+                nisn = namaToNisn[String(norm['nama_siswa']).trim().toLowerCase()] || '';
+              }
+
+              if (validNisnSet.has(nisn)) {
+                if (!asasMapData[nisn]) {
+                  asasMapData[nisn] = { pg: '', isian: '', essay: '', skor: 0, nilai: 0 };
+                }
+
+                const rawPg = norm['pg_maks15'] !== undefined ? norm['pg_maks15'] : norm['pg'];
+                const rawIsian = norm['isian_maks10'] !== undefined ? norm['isian_maks10'] : norm['isian'];
+                const rawEssay = norm['skor_essay_maks15'] !== undefined
+                  ? norm['skor_essay_maks15']
+                  : (norm['skor_essay'] !== undefined ? norm['skor_essay'] : norm['essay']);
+
+                if (rawPg !== undefined) asasMapData[nisn].pg = parseNilaiCell(rawPg, ASAS_MAX_PG);
+                if (rawIsian !== undefined) asasMapData[nisn].isian = parseNilaiCell(rawIsian, ASAS_MAX_ISIAN);
+                if (rawEssay !== undefined) asasMapData[nisn].essay = parseNilaiCell(rawEssay, ASAS_MAX_ESSAY);
+
+                const rec = asasMapData[nisn];
+                const hasAny = rec.pg !== '' || rec.isian !== '' || rec.essay !== '';
+                const { skor, nilai } = hasAny ? hitungSkorDanNilaiASAS(rec.pg, rec.isian, rec.essay) : { skor: 0, nilai: 0 };
+                rec.skor = skor;
+                rec.nilai = nilai;
+                adaPerubahanSheet = true;
+              }
+            });
+
+            if (adaPerubahanSheet) {
+              const records = siswaKelas.map(s => {
+                const rec = asasMapData[s.nisn] || { pg: '', isian: '', essay: '', skor: 0, nilai: 0 };
+                const hasAny = rec.pg !== '' || rec.isian !== '' || rec.essay !== '';
+                const { skor, nilai } = hasAny ? hitungSkorDanNilaiASAS(rec.pg, rec.isian, rec.essay) : { skor: 0, nilai: 0 };
+                return {
+                  nisn: s.nisn,
+                  namaSiswa: s.nama,
+                  pg: rec.pg,
+                  isian: rec.isian,
+                  essay: rec.essay,
+                  skor,
+                  nilai,
+                  hasAny
+                };
+              });
+
+              const katrolMinMapel = (APP_STATE.currentMapelObj && targetMapel.kode === APP_STATE.currentMapelObj.kode)
+                ? (Number(document.getElementById('input-katrol-min')?.value) || targetMapel.kktp || 75)
+                : (targetMapel.kktp || 75);
+
+              await callServer('simpanASASBatch', {
+                semester: sem,
+                kelas,
+                kodeMapel: targetMapel.kode,
+                adaPraktik: targetMapel.adaPraktik,
+                katrolMin: katrolMinMapel,
+                katrolMax,
+                namaGuru: APP_STATE.user.nama,
+                records
+              });
+
+              totalMapelDiproses++;
+            }
+          }
+
+          if (totalMapelDiproses === 0) {
+            showToast('Tidak ada tab mapel yang cocok! Pastikan nama sheet sesuai kode mapel (misal: SBDP, BINDO, MTK).', 'error');
+            return;
+          }
+
+          await muatFormASAS();
+          showToast(`Berhasil mengimpor & menyimpan nilai ASAS untuk ${totalMapelDiproses} mata pelajaran sekaligus!`, 'success');
+        } catch (err) {
+          showToast('Gagal memproses file Excel ASAS: ' + err.message, 'error');
+        } finally {
+          hideLoading();
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     // =========================================================
